@@ -18,7 +18,7 @@
 #' @param search Character. How the boxes are searched. `"exhaustive"` (default) scores every combination of cutpoints and always finds the best box, but its cost grows as roughly `(n_bins / 2)^(2p)` for `p` columns. `"refine"` searches a coarse grid of cutpoints and then repeatedly halves the spacing around the best box. `"coordinate"` starts from the best box of a coarse grid and moves one bound at a time to its best cutpoint until no bound moves. `"refine"` and `"coordinate"` are deterministic and scale to large `n_bins` or many columns, but may return a box with a lower reward than `"exhaustive"`.
 #' @param prune Logical. Whether to drop cutpoints that can never give the best box before searching. This never changes the best reward and makes large `n_bins` cheaper. Default set to TRUE.
 #'
-#' @return A list containing the final anchor which is a data.frame of size 2 x (p+1) where p is the number of columns of interest with each row containing a upper. lower bound, the reward history which contains the reward history for each node traversed and the perturbations generated
+#' @return A list containing the final anchor which is a data.frame of size 2 x (p+1) where p is the number of columns of interest with each row containing a upper. lower bound, the reward history which contains the reward history for each node traversed, the perturbations generated, the bounds of the perturbations and the instances that were explained
 #' @examples
 #' set.seed(145)
 #'
@@ -79,7 +79,7 @@ make_anchors <- function(
   if (progress) {
     p <- progressr::progressor(steps = nrow(instance))
   }
-  rlang::push_options(kultarr.verbose = verbose)
+  rlang::local_options(kultarr.verbose = verbose)
 
   # bin_edges <- define_bin_edges(dataset, cols, n_bins)
   if (isit("verbose")) {
@@ -88,7 +88,7 @@ make_anchors <- function(
   # print(bin_edges)
 
   if (is.null(instance_lbls)) {
-    instance_lbls <- seq_along(instance)
+    instance_lbls <- seq_len(nrow(instance))
   }
 
   if (parallel) {
@@ -147,7 +147,8 @@ make_anchors <- function(
     final_anchor = final_bounds |> purrr::map_dfr(~ .x[["final_anchor"]]),
     reward_history = final_bounds |> purrr::map_dfr(~ .x[["history"]]),
     perturbs = final_bounds |> purrr::map_dfr(~ .x[["perturbs"]]),
-    perturb_bounds = final_bounds |> purrr::map_dfr(~ .x[["perturb_bounds"]])
+    perturb_bounds = final_bounds |> purrr::map_dfr(~ .x[["perturb_bounds"]]),
+    instance = final_bounds |> purrr::map_dfr(~ .x[["instance"]])
   ))
 }
 
@@ -239,7 +240,9 @@ make_single_anchor <- function(
         dplyr::mutate(id = instance_lbl),
       perturbs = perturbs |>
         dplyr::mutate(id = instance_lbl, preds = preds),
-      perturb_bounds = perturb_bounds
+      perturb_bounds = perturb_bounds,
+      instance = tibble::as_tibble(instance[, cols, drop = FALSE]) |>
+        dplyr::mutate(id = instance_lbl, .before = 1)
     )
   )
 }

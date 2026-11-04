@@ -7,6 +7,5 @@ NULL
 }
 
 ignore_unused_imports <- function() {
-  doclisting::methods_list
   tourr::grand_tour
 }

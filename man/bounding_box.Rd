@@ -5,18 +5,33 @@
 \alias{bounding_boxes}
 \title{S7 class to hold the bounding box created by \code{make_anchors}}
 \usage{
-bounding_box(bounds_tbl, target_inst_row, point_colors, edges_colors)
+bounding_box(
+  bounds_tbl,
+  target_inst_row,
+  point_colors,
+  edges_colors,
+  edges = c("all", "corner")
+)
 
 bounding_boxes(boxes = logical(0))
 }
 \arguments{
-\item{bounds_tbl}{Tibble containing two rows and (p+1) columns of p predictors.}
+\item{bounds_tbl}{Tibble containing one lower and one upper row (marked by a
+\code{bound} column) and a column for each of the p predictors, such as the
+\code{final_anchor} or \code{perturb_bounds} tables of a single anchor.}
 
 \item{target_inst_row}{Tibble of one row and p columns for the target instance.}
 
-\item{point_colors}{Character vector of 2^p length or 1 value.}
+\item{point_colors}{Character vector of 1 value or one value per vertex
+(\code{2^p} when \code{edges = "all"}, \code{p + 1} when \code{edges = "corner"}).}
 
-\item{edges_colors}{Character cector of 2^(p-1) * p length or 1 value.}
+\item{edges_colors}{Character vector of 1 value or one value per edge
+(\code{2^(p-1) * p} when \code{edges = "all"}, \code{p} when \code{edges = "corner"}).}
+
+\item{edges}{\code{"all"} to draw every edge of the box, or \code{"corner"} to only
+draw the \code{p} edges that meet at the vertex closest to the target instance.
+A box has \code{p * 2^(p - 1)} edges, so \code{"corner"} keeps tours of many
+features readable.}
 
 \item{boxes}{A vector of S7 objects of class bounding box}
 }
@@ -29,4 +44,22 @@ S7 object of class bounding boxes
 S7 class to hold the bounding box created by \code{make_anchors}
 
 S7 class to hold a list of bounding boxes
+}
+\examples{
+bounds <- data.frame(
+  x = c(0.2, 0.6),
+  y = c(0.1, 0.5),
+  z = c(0.3, 0.9),
+  bound = c("lower", "upper")
+)
+inst <- data.frame(x = 0.4, y = 0.3, z = 0.5)
+box <- bounding_box(bounds, inst, point_colors = "red", edges_colors = "black")
+box@box$points
+
+# Only the edges meeting at the vertex closest to the instance
+bounding_box(bounds, inst, "red", "black", edges = "corner")
+
+# Several boxes can be held together
+bounding_boxes(c(box, box))
+
 }

@@ -1,0 +1,312 @@
+---
+title: "From model to anchor tour: the kultarr pipeline"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{From model to anchor tour: the kultarr pipeline}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 6,
+  fig.height = 5
+)
+has_rf <- requireNamespace("randomForest", quietly = TRUE)
+has_detourr <- requireNamespace("detourr", quietly = TRUE)
+```
+
+An anchor is a local, rule based explanation of one prediction of a model
+(Ribeiro et al., 2018). It is an axis parallel box around the point of
+interest such that the model gives (almost) the same prediction for every
+point inside the box. kultarr finds anchors with a breadth first search and
+gives tools to look at them, both in the plane and in high dimensions with
+tours.
+
+This vignette walks through the whole pipeline:
+
+1. Fit a model and wrap it in a prediction function.
+2. Pick the observations to explain.
+3. Search for anchors with `make_anchors()`.
+4. Read the result: bounds, precision, coverage and search history.
+5. Summarise the anchors with `anchor_importance()` and `anchor_perturbs()`.
+6. Plot the anchors with `vis_anchor()`.
+7. Tour the anchors in high dimensions with `make_anchor_tour()`,
+   `animate_anchor()` and `explore_anchor()`.
+
+```{r setup}
+library(kultarr)
+library(ggplot2)
+```
+
+## 1. Data and model
+
+We simulate four dimensional data from a solid cube. The class depends on
+`V1` and `V2` through a wiggly boundary, while `V3` and `V4` are noise, so a
+good explanation should restrict `V1` and `V2` and leave `V3` and `V4` alone.
+
+```{r data}
+set.seed(144)
+n <- 400
+train_data <- data.frame(
+  V1 = runif(n, -1, 1),
+  V2 = runif(n, -1, 1),
+  V3 = runif(n, -1, 1),
+  V4 = runif(n, -1, 1)
+)
+train_data$class <- factor(
+  ifelse(train_data$V2 > train_data$V1 + 0.1 * sin(20 * train_data$V1), "above", "below")
+)
+features <- c("V1", "V2", "V3", "V4")
+head(train_data)
+```
+
+kultarr works with any model, because it only talks to the model through a
+*model function*: a function that takes a data frame of features and returns
+one predicted class per row. Here we use a random forest.
+
+```{r model, eval = has_rf}
+rf_model <- randomForest::randomForest(class ~ ., data = train_data)
+
+model_func <- function(data) {
+  predict(rf_model, newdata = data)
+}
+model_func(train_data[1:5, features])
+```
+
+```{r model-fallback, include = FALSE, eval = !has_rf}
+# Used when randomForest is not installed, so that the vignette still builds
+model_func <- function(data) {
+  factor(
+    ifelse(data$V2 > data$V1 + 0.1 * sin(20 * data$V1), "above", "below"),
+    levels = c("above", "below")
+  )
+}
+```
+
+If you plan to run the search in parallel (`parallel = TRUE` below), the
+model function is sent to other R sessions. Wrap it with `carrier::crate()` so
+that it carries the model with it:
+
+```{r crate, eval = FALSE}
+model_func <- carrier::crate(function(data) {
+  randomForest:::predict.randomForest(!!rf_model, data)
+})
+```
+
+## 2. Observations to explain
+
+`make_anchors()` explains every row of `instance`. We pick one point well
+inside the "below" region and one close to the decision boundary.
+
+```{r instances}
+instance <- data.frame(
+  V1 = c(0.5, 0.05),
+  V2 = c(-0.5, 0.1),
+  V3 = c(0, 0),
+  V4 = c(0, 0)
+)
+instance$pred <- model_func(instance[, features])
+instance
+```
+
+## 3. Searching for anchors
+
+For each instance, `make_anchors()`
+
+* draws a grid of perturbations in a neighbourhood around the instance
+  (`perturb_distance` controls its size and `perturb_step` its spacing),
+* asks the model to predict every perturbation,
+* cuts each feature into `n_bins` bins, whose edges are the candidate bounds
+  of the anchor, and
+* searches the boxes made from those cutpoints for the one with the best
+  reward, which trades off precision (how many perturbations in the box share
+  the instance's prediction) against coverage (how many perturbations the box
+  holds).
+
+```{r anchors}
+result <- make_anchors(
+  dataset = train_data,
+  cols = features,
+  instance = instance[, features],
+  model_func = model_func,
+  class_col = "class",
+  n_bins = 4,
+  perturb_distance = 0.3,
+  perturb_step = 0.05,
+  instance_lbls = c("inside", "boundary")
+)
+names(result)
+```
+
+The main arguments to tune are:
+
+* `n_bins`: more bins give tighter, more granular anchors at a higher cost.
+* `search`: `"exhaustive"` (default) scores every box and always finds the
+  best one. Its cost grows quickly with `n_bins` and the number of features,
+  so for fine cutpoints or many features use `"refine"` (coarse to fine) or
+  `"coordinate"` (coordinate ascent), which are deterministic but may find a
+  box with a slightly lower reward.
+* `prune`: drops cutpoints that can never give the best box. It never
+  changes the best reward, so leave it on.
+* `parallel` and `progress`: explain many instances at once using `future`
+  with a progress bar from `progressr`.
+
+## 4. Reading the result
+
+The result is a list of tables, all keyed by the anchor `id`.
+
+`final_anchor` holds one lower and one upper row per anchor, with the reward,
+precision (`prec`) and coverage (`cover`) of the box.
+
+```{r final-anchor}
+result$final_anchor
+```
+
+`perturbs` holds the perturbations used for each anchor with the model's
+prediction (`preds`), and `perturb_bounds` holds the box of the
+neighbourhood they were drawn from. `instance` holds the explained points.
+
+```{r perturbs}
+head(result$perturbs)
+result$perturb_bounds
+result$instance
+```
+
+`reward_history` holds every box the search scored, which is useful to see
+how the search moved through the solution space.
+
+```{r history}
+head(result$reward_history)
+```
+
+## 5. Summarising anchors
+
+`anchor_importance()` turns the side lengths of each anchor into a feature
+importance. A feature the anchor does not restrict scores 0, and one that the
+anchor squeezes into a narrow band scores close to 1.
+
+```{r importance}
+importance <- anchor_importance(result)
+importance
+
+ggplot(importance, aes(x = feature, y = importance)) +
+  geom_col() +
+  facet_wrap(~id) +
+  theme_minimal()
+```
+
+The anchor of the boundary point restricts `V1` and `V2`, the two features
+that define the class, and leaves the noise features `V3` and `V4` free. The
+anchor of the point inside the "below" region restricts nothing: the model
+predicts "below" in its whole neighbourhood, so the best box is the
+neighbourhood itself, with precision 1. A larger `perturb_distance` would
+look further out and find where the anchor has to stop.
+
+`anchor_perturbs()` marks which perturbations fall inside each anchor. The
+share of perturbations inside is the coverage, and the share of those that
+agree with the instance's prediction is the precision.
+
+```{r anchor-perturbs}
+perturbs <- anchor_perturbs(result)
+with(perturbs[perturbs$id == "boundary", ], table(inside, preds))
+```
+
+## 6. Plotting anchors
+
+`vis_anchor()` returns one ggplot per anchor. It draws the anchor, the
+neighbourhood, and the perturbations coloured by prediction, with those
+outside the anchor faded, so the purity of the anchor is visible at a glance.
+
+Pass two columns to draw the anchor as a rectangle in the plane of those
+features.
+
+```{r vis-2d}
+plots <- vis_anchor(result, cols = c("V1", "V2"))
+plots$inside
+plots$boundary
+```
+
+With more than two features, the data are scaled so that the neighbourhood is
+the unit hypercube and projected onto a plane chosen by `basis`. An axis glyph
+shows how each feature points in the view. `edges = "corner"` only draws the
+edges meeting at the corner closest to the instance, which keeps plots of
+many features readable.
+
+The projection is given by `anchor_basis()`. `"importance"` uses the two
+features the anchor restricts most, which here is the `V1`-`V2` plane above.
+`"guided"` runs a guided tour to find a view of the local decision boundary
+edge on.
+
+```{r basis}
+anchor_basis(result, id = "boundary", method = "importance")
+
+set.seed(1)
+guided <- anchor_basis(result, id = "boundary", method = "guided")
+round(guided, 2)
+```
+
+```{r vis-proj}
+vis_anchor(result, id = "boundary", basis = guided, edges = "corner")[[1]]
+```
+
+For a quick look in plain ggplot, `rule_rect_layers()` turns any table of
+bounds into rectangle layers:
+
+```{r rule-rect}
+ggplot(train_data, aes(V1, V2, colour = class)) +
+  geom_point(alpha = 0.4) +
+  rule_rect_layers(result$perturb_bounds, cols = c("V1", "V2"), linetype = 2) +
+  rule_rect_layers(result$final_anchor, cols = c("V1", "V2")) +
+  coord_equal() +
+  theme_minimal()
+```
+
+## 7. Touring anchors in high dimensions
+
+A projection only ever shows part of a four dimensional box. A tour shows a
+smooth sequence of projections so that the box can be seen from every
+direction. `make_anchor_tour()` collects the anchor, its neighbourhood, the
+instance and the perturbations into an `anchor_tour` object, scaled so that
+the neighbourhood is the unit hypercube.
+
+```{r tour}
+tour <- make_anchor_tour(result, id = "boundary", dataset = train_data)
+```
+
+`animate_anchor()` renders the tour to a GIF. The default is a grand tour;
+a local tour starting from `anchor_basis()` rocks around a view chosen for the
+anchor, and `display = "slice"` only highlights points close to the plane
+through the instance.
+
+```{r animate, eval = FALSE}
+animate_anchor(
+  tour,
+  gif_file = "anchor_tour.gif",
+  tour_path = tourr::local_tour(guided),
+  frames = 200
+)
+```
+
+`explore_anchor()` shows the same tour as an interactive `detourr` widget that
+can be paused, rewound and hovered over.
+
+```{r explore, eval = has_detourr}
+explore_anchor(tour)
+```
+
+## Building tours by hand
+
+`make_anchor_tour()` is a shortcut over the S7 classes `bounding_box()`,
+`bounding_boxes()` and `anchor_tour()`. Use them directly to show several
+boxes in one tour or to control the colour, shape and size of every point.
+See the "Setting the aesthetics of anchors in the grand tour" article on the
+package website for an example.
+
+## Reference
+
+Ribeiro, M. T., Singh, S., & Guestrin, C. (2018). Anchors: High-precision
+model-agnostic explanations. *Proceedings of the AAAI Conference on
+Artificial Intelligence*, 32(1). <doi:10.1609/aaai.v32i1.11491>

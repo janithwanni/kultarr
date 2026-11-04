@@ -4,19 +4,59 @@
 \alias{anchor_tour}
 \title{Data structure to hold information necessary to animate tours}
 \usage{
-anchor_tour(b_boxes, data, point_colors, point_shapes = 1, point_sizes = 1)
+anchor_tour(
+  b_boxes,
+  data,
+  point_colors,
+  point_shapes = 1,
+  point_sizes = 1,
+  show_instance = TRUE,
+  scale_bounds = NULL
+)
 }
 \arguments{
 \item{b_boxes}{S7 object of type boundary boxes}
 
-\item{data}{data.frame of points to visualize on tours}
+\item{data}{data.frame of points to visualize on tours. Only the columns of
+the boxes are used.}
 
 \item{point_colors}{Character vector of one or nrow(data)}
 
 \item{point_shapes}{Numeric vector of one or nrow(data) containing shape number. Defaults to hollow (i.e. 1)}
 
 \item{point_sizes}{Numeric vector of one or nrow(data) containing size. Defaults to 1}
+
+\item{show_instance}{Logical. Whether to draw the target instance of each
+box as a large point. Defaults to TRUE.}
+
+\item{scale_bounds}{Optional list with named numeric vectors \code{lower} and
+\code{upper}. When given, \code{animate_anchor(rescale = TRUE)} maps this box to the
+unit hypercube instead of rescaling each column to its range.}
+}
+\value{
+An S7 object of class \code{anchor_tour}, to pass to \code{\link[=animate_anchor]{animate_anchor()}}
+or \code{\link[=explore_anchor]{explore_anchor()}}. Its \code{tour_vis_data} property holds the \code{points}
+and \code{edges} to draw.
 }
 \description{
-Data structure to hold information necessary to animate tours
+The vertices of the boxes come first in \code{tour_vis_data$points}, followed
+by the target instances of the boxes and then by \code{data}.
+}
+\examples{
+set.seed(145)
+data <- data.frame(x = runif(30), y = runif(30), z = runif(30))
+bounds <- data.frame(
+  x = c(0.2, 0.6),
+  y = c(0.1, 0.5),
+  z = c(0.3, 0.9),
+  bound = c("lower", "upper")
+)
+box <- bounding_box(bounds, data[1, ], "red", "black")
+tour <- anchor_tour(box, data, point_colors = "grey50")
+head(tour@tour_vis_data$points)
+
+}
+\seealso{
+\code{\link[=make_anchor_tour]{make_anchor_tour()}} builds an \code{anchor_tour} directly from the
+result of \code{\link[=make_anchors]{make_anchors()}}.
 }

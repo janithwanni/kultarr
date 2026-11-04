@@ -24,7 +24,7 @@ describe("make_single_anchor", {
     # Assert
     expect_equal(
       names(a),
-      c("final_anchor", "history", "perturbs", "perturb_bounds")
+      c("final_anchor", "history", "perturbs", "perturb_bounds", "instance")
     )
     expect_s3_class(a$history, "data.frame")
     expect_s3_class(a$final_anchor, "tbl_df")

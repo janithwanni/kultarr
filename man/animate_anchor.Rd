@@ -14,6 +14,7 @@ animate_anchor(
   frames = 360,
   loop = TRUE,
   rescale = TRUE,
+  display = c("xy", "slice"),
   ...
 )
 
@@ -27,6 +28,7 @@ animate_anchor(
   frames = 360,
   loop = TRUE,
   rescale = TRUE,
+  display = c("xy", "slice"),
   ...
 )
 }
@@ -35,7 +37,9 @@ animate_anchor(
 
 \item{gif_file}{The file location to save the gif file}
 
-\item{tour_path}{An object of type 'tour_path' from the tourr package. Defaults to grand_tour()}
+\item{tour_path}{An object of type 'tour_path' from the tourr package.
+Defaults to grand_tour(). Use \code{tourr::local_tour(anchor_basis(...))} to
+rock around a view chosen for the anchor.}
 
 \item{width}{the width of the gif file. Defaults to 500}
 
@@ -45,9 +49,16 @@ animate_anchor(
 
 \item{loop}{Logical. Defaults to TRUE}
 
-\item{rescale}{Logical. whether to rescale the data or not. Defaults to TRUE.}
+\item{rescale}{Logical. whether to rescale the data or not. Defaults to TRUE.
+Tours made by \code{\link[=make_anchor_tour]{make_anchor_tour()}} are scaled so that the neighbourhood is
+the unit hypercube, other tours rescale each column to its range.}
 
-\item{...}{Additional arguments passed to display_xy}
+\item{display}{\code{"xy"} for a scatterplot of the projection, or \code{"slice"} to
+only highlight the points close to the projection plane through the point
+of interest of the first box (see \code{\link[tourr:display_slice]{tourr::display_slice()}}).}
+
+\item{...}{Additional arguments passed to \code{\link[tourr:display_xy]{tourr::display_xy()}} or
+\code{\link[tourr:display_slice]{tourr::display_slice()}}}
 }
 \value{
 None. Saves GIF at file location
@@ -60,17 +71,32 @@ This function enables the user to animate the anchor in high dimensions using to
 }
 }
 \examples{
-\dontrun{
-# Animate the projection of an anchor tour.
-#
-# `anchor_tour` objects can be created using the package's
-# anchor visualisation workflow.
-animate_anchor(
-  x = anchor_tour_object,
-  gif_file = tempfile(fileext = ".gif"),
-  frames = 60,
-  width = 400,
-  height = 400
-)
+\donttest{
+# Animate the projection of an anchor tour, which needs the gifski package.
+if (requireNamespace("gifski", quietly = TRUE)) {
+  set.seed(145)
+  dataset <- data.frame(x = runif(50), y = runif(50), z = runif(50))
+  dataset$cls <- ifelse(dataset$x + dataset$y > 1, "high", "low")
+  model_func <- function(data) ifelse(data$x + data$y > 1, "high", "low")
+
+  result <- make_anchors(
+    dataset = dataset,
+    cols = c("x", "y", "z"),
+    instance = dataset[1, c("x", "y", "z")],
+    model_func = model_func,
+    class_col = "cls",
+    n_bins = 4,
+    perturb_step = 0.02
+  )
+  tour <- make_anchor_tour(result, id = 1)
+
+  animate_anchor(
+    x = tour,
+    gif_file = tempfile(fileext = ".gif"),
+    frames = 20,
+    width = 400,
+    height = 400
+  )
+}
 }
 }

@@ -82,7 +82,7 @@ The diagnostic information can be helpful in understanding where the algorithm e
 If the anchor has a dimension larger than 3 then it is possible to visualize it in high dimensions using tours.
 
 There are several S7 classes built to make the process of visualizing the bounding box(es).
-(The option to visualize multiple boxes is still under development)
+`make_anchor_tour()` builds the anchor box, its neighbourhood and the perturbations from a `make_anchors()` result in one step. The steps below show how to put a tour together by hand.
 
 #### 1. Create a bounding_box object by giving the result from the underlying algorithm
 
@@ -117,4 +117,4 @@ animate_anchor(
 )
 ```
 
-![](man/figures/tour_animation.gif){fig-alt="Animation of a tour in a high dimensional dataset that shows the anchor as a box"}
+![](https://raw.githubusercontent.com/janithwanni/kultarr/main/man/figures/tour_animation.gif){fig-alt="Animation of a tour in a high dimensional dataset that shows the anchor as a box"}

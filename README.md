@@ -160,5 +160,5 @@ animate_anchor(
 )
 ```
 
-<img src="man/figures/tour_animation.gif"
+<img src="https://raw.githubusercontent.com/janithwanni/kultarr/main/man/figures/tour_animation.gif"
 data-alt-text="Animation of a tour in a high dimensional dataset that shows the anchor as a box" />

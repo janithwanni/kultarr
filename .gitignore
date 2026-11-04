@@ -12,3 +12,5 @@ renv/
 renv.lock
 .positai
 *.Rcheck/
+paper/
+scratchpad/

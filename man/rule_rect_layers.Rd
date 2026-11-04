@@ -4,20 +4,26 @@
 \alias{rule_rect_layers}
 \title{Add rectangular layers from rule boundaries}
 \usage{
-rule_rect_layers(rule_tbl, ...)
+rule_rect_layers(rule_tbl, ..., cols = NULL)
 }
 \arguments{
-\item{rule_tbl}{A data frame containing \code{x}, \code{y}, and \code{bound} columns.
-The \code{bound} column should contain \code{"lower"} and \code{"upper"} values.}
+\item{rule_tbl}{A data frame containing a \code{bound} column with \code{"lower"} and
+\code{"upper"} values and one column per feature, such as the \code{final_anchor} or
+\code{perturb_bounds} tables returned by \code{\link[=make_anchors]{make_anchors()}}.}
 
-\item{...}{Additional arguments passed to \code{\link[ggplot2:geom_rect]{ggplot2::geom_rect()}}.}
+\item{...}{Additional arguments passed to \code{\link[ggplot2:geom_rect]{ggplot2::geom_rect()}}. The
+rectangle has no fill by default so that points inside it stay visible.}
+
+\item{cols}{The two feature columns to draw on the x and y axes. Can be
+omitted when \code{rule_tbl} has exactly two feature columns.}
 }
 \value{
 A list containing a \code{ggplot2::geom_rect()} layer.
 }
 \description{
-Converts a table of lower and upper x/y boundaries into rectangular
-\code{ggplot2} layers.
+Converts a table of lower and upper boundaries into rectangular
+\code{ggplot2} layers. Tables holding several anchors (with an \code{id} column) give
+one rectangle per anchor.
 }
 \examples{
 rule_tbl <- tibble::tribble(

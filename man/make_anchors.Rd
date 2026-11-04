@@ -54,7 +54,7 @@ make_anchors(
 \item{prune}{Logical. Whether to drop cutpoints that can never give the best box before searching. This never changes the best reward and makes large \code{n_bins} cheaper. Default set to TRUE.}
 }
 \value{
-A list containing the final anchor which is a data.frame of size 2 x (p+1) where p is the number of columns of interest with each row containing a upper. lower bound, the reward history which contains the reward history for each node traversed and the perturbations generated
+A list containing the final anchor which is a data.frame of size 2 x (p+1) where p is the number of columns of interest with each row containing a upper. lower bound, the reward history which contains the reward history for each node traversed, the perturbations generated, the bounds of the perturbations and the instances that were explained
 }
 \description{
 This function is the main entrypoint that generates anchors by running a Breadth First Search algorithm

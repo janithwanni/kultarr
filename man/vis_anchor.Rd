@@ -2,22 +2,68 @@
 % Please edit documentation in R/twod_vis.R
 \name{vis_anchor}
 \alias{vis_anchor}
-\title{Visualize the anchor in two dimensional space}
+\title{Visualize anchors in the data space}
 \usage{
-vis_anchor(anchors, dataset, instance)
+vis_anchor(
+  anchors,
+  dataset = NULL,
+  instance = NULL,
+  id = NULL,
+  cols = NULL,
+  class_col = NULL,
+  basis = "importance",
+  edges = c("all", "corner"),
+  zoom = TRUE,
+  max_points = 5000
+)
 }
 \arguments{
-\item{anchors}{The result of \code{make_anchors()} function call.}
+\item{anchors}{The result of a \code{make_anchors()} call. A list of such results
+is also accepted, in which case the plots for all of them are returned.}
 
-\item{dataset}{The dataset passed to \code{make_anchors()}}
+\item{dataset}{Optional. The dataset passed to \code{make_anchors()}, drawn in the
+background.}
 
-\item{instance}{The point of interest}
+\item{instance}{Optional. The points of interest, either as row numbers of
+\code{dataset} or as a data frame with one row per anchor. Only needed for
+results from older versions of \code{make_anchors()} that did not store the
+instance.}
+
+\item{id}{Anchor ids to plot. Defaults to all anchors.}
+
+\item{cols}{Feature columns to plot. Defaults to all features of the anchor.
+Pass two columns to draw the anchor in the plane of those features.}
+
+\item{class_col}{Optional. Column of \code{dataset} used to colour its points.}
+
+\item{basis}{How to choose the projection when there are more than two
+features: \code{"importance"} or \code{"guided"} (see \code{\link[=anchor_basis]{anchor_basis()}}), or a
+\verb{p x 2} matrix.}
+
+\item{edges}{\code{"all"} to draw every edge of the anchor, or \code{"corner"} to only
+draw the edges meeting at the vertex closest to the point of interest,
+which keeps the plot readable for many features.}
+
+\item{zoom}{Logical. Whether to limit the view to the neighbourhood.}
+
+\item{max_points}{Maximum number of perturbations drawn per anchor.}
 }
 \value{
-A ggplot object
+A named list of ggplot objects, one per anchor.
 }
 \description{
-Visualize the anchor in two dimensional space
+Draws each anchor together with the neighbourhood its perturbations were
+drawn from. Perturbations are coloured by the model's prediction, and those
+inside the anchor are drawn in full colour while those outside are faded, so
+that the purity of the anchor (its precision) is visible.
+}
+\details{
+With two features the anchor is drawn as a rectangle in the original
+coordinates. With more features the data and the anchor are first scaled so
+that the neighbourhood is the unit hypercube, and then projected onto the
+plane given by \code{basis}. The anchor becomes the projection of a
+hyperrectangle and an axis glyph shows how each feature is oriented in the
+view. Use \code{\link[=make_anchor_tour]{make_anchor_tour()}} to look at the anchor from every direction.
 }
 \examples{
 set.seed(145)
@@ -39,24 +85,18 @@ model_func <- function(data) {
 }
 
 # Generate anchors for two observations.
-instance <- c(1, 2)
-
 result <- make_anchors(
   dataset = dataset,
   cols = c("x", "y"),
-  instance = dataset[instance, c("x", "y")],
+  instance = dataset[c(1, 2), c("x", "y")],
   model_func = model_func,
   class_col = "cls",
-  n_bins = 2,
+  n_bins = 4,
   seed = 145
 )
 
 # Visualise the resulting anchors.
-plots <- vis_anchor(
-  anchors = list(result),
-  dataset = dataset,
-  instance = 1
-)
+plots <- vis_anchor(result, dataset = dataset, class_col = "cls")
 
 plots[[1]]
 }

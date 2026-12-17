@@ -9,7 +9,7 @@ vignette: >
 
 ```{r, include = FALSE}
 has_deps <- all(vapply(
-  c("randomForest", "kumquat", "carrier"),
+  c("randomForest", "carrier"),
   requireNamespace,
   logical(1),
   quietly = TRUE
@@ -23,7 +23,7 @@ knitr::opts_chunk$set(
 
 ```{r, echo = FALSE, eval = !has_deps, results = "asis"}
 cat(
-  "This vignette needs the 'randomForest', 'kumquat' and 'carrier' packages,",
+  "This vignette needs the 'randomForest' and 'carrier' packages,",
   "which are not installed, so its code is shown but not run.\n"
 )
 ```
@@ -33,7 +33,6 @@ library(kultarr)
 library(randomForest)
 library(dplyr)
 library(tidyr)
-library(kumquat)
 library(ggplot2)
 
 set.seed(145)

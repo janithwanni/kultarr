@@ -10,6 +10,7 @@ explore_anchor(
   rescale = TRUE,
   max_bases = 10,
   size = 1,
+  hollow_alpha = 0.3,
   ...
 )
 }
@@ -25,6 +26,10 @@ Defaults to \code{tourr::grand_tour(2)}.}
 
 \item{size}{Size of the points.}
 
+\item{hollow_alpha}{Opacity used for points drawn hollow in
+\code{\link[=animate_anchor]{animate_anchor()}}, such as the training data added by
+\code{\link[=make_anchor_tour]{make_anchor_tour()}}.}
+
 \item{...}{Additional arguments passed to \code{\link[detourr:show_scatter]{detourr::show_scatter()}}.}
 }
 \value{
@@ -33,6 +38,13 @@ A \code{detourr} htmlwidget.
 \description{
 Shows an \link{anchor_tour} as an interactive \code{detourr} widget, where the tour
 can be paused, rewound and the points hovered over.
+}
+\details{
+\code{detourr} draws every point with the same size and opacity and ignores the
+alpha channel of colours. To keep the distinctions of \code{\link[=animate_anchor]{animate_anchor()}},
+semi-transparent colours are blended with the background colour, hollow
+points are faded with \code{hollow_alpha}, and points are drawn from the most to
+the least faded, with the boxes and the point of interest drawn last.
 }
 \examples{
 \donttest{

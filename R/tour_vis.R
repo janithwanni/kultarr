@@ -597,7 +597,17 @@ S7::method(animate_anchor, anchor_tour) <- function(
 #' @param rescale Logical. Whether to rescale the data as in [animate_anchor()].
 #' @param max_bases Number of bases of the tour path to generate.
 #' @param size Size of the points.
+#' @param hollow_alpha Opacity used for points drawn hollow in
+#'   [animate_anchor()], such as the training data added by
+#'   [make_anchor_tour()].
 #' @param ... Additional arguments passed to [detourr::show_scatter()].
+#'
+#' @details
+#' `detourr` draws every point with the same size and opacity and ignores the
+#' alpha channel of colours. To keep the distinctions of [animate_anchor()],
+#' semi-transparent colours are blended with the background colour, hollow
+#' points are faded with `hollow_alpha`, and points are drawn from the most to
+#' the least faded, with the boxes and the point of interest drawn last.
 #'
 #' @return A `detourr` htmlwidget.
 #' @examples
@@ -628,6 +638,7 @@ explore_anchor <- function(
   rescale = TRUE,
   max_bases = 10,
   size = 1,
+  hollow_alpha = 0.3,
   ...
 ) {
   rlang::check_installed("detourr", reason = "to explore anchors interactively")
@@ -636,7 +647,30 @@ explore_anchor <- function(
   }
   data <- as.data.frame(tour_points(x, rescale))
   cols <- colnames(data)
-  data$tour_colour <- x@tour_vis_colors
+  background <- list(...)$background_colour
+  if (is.null(background)) background <- "white"
+
+  rgba <- grDevices::col2rgb(x@tour_vis_colors, alpha = TRUE) / 255
+  alpha <- rgba[4, ]
+  hollow <- x@tour_point_shapes %in% c(1, 0, 2, 5, 6)
+  alpha[hollow] <- alpha[hollow] * hollow_alpha
+  bg <- grDevices::col2rgb(background) / 255
+  flat <- rgba[1:3, , drop = FALSE] * rep(alpha, each = 3) +
+    as.vector(bg) * rep(1 - alpha, each = 3)
+  data$tour_colour <- grDevices::rgb(flat[1, ], flat[2, ], flat[3, ])
+
+  # Later points are drawn on top: faded points first, then the opaque ones,
+  # then the box vertices and the point of interest.
+  n_fixed <- max(c(0, x@box_indices, x@instance_indices))
+  rank <- ifelse(seq_len(nrow(data)) <= n_fixed, 2, alpha)
+  ord <- order(rank, seq_len(nrow(data)))
+  data <- data[ord, , drop = FALSE]
+  rownames(data) <- NULL
+  edges <- x@tour_vis_data$edges
+  if (!is.null(edges)) {
+    edges[] <- match(edges, ord)
+  }
+
   detourr::detour(
     data,
     detourr::tour_aes(
@@ -645,5 +679,5 @@ explore_anchor <- function(
     )
   ) |>
     detourr::tour_path(tour_path, max_bases = max_bases) |>
-    detourr::show_scatter(edges = x@tour_vis_data$edges, size = size, ...)
+    detourr::show_scatter(edges = edges, size = size, ...)
 }

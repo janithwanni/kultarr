@@ -279,3 +279,33 @@ describe("make_anchor_tour", {
     expect_equal(nrow(tour@tour_vis_data$edges), 4)
   })
 })
+
+describe("explore_anchor", {
+  skip_if_not_installed("detourr")
+  fx <- make_result(p = 3, n_inst = 1)
+  tour <- make_anchor_tour(fx$result, 1, dataset = fx$dataset)
+  widget <- explore_anchor(tour)
+  shown <- as.matrix(widget$x$dataset)
+  it("should draw faded points first and the boxes and instance last", {
+    original <- scale(tour_points(tour, rescale = TRUE), scale = FALSE)
+    n <- nrow(original)
+    # detourr centres the data and scales it by a constant factor
+    k <- shown[n, 1] / original[17, 1]
+    expect_equal(unname(shown[(n - 16):n, ]), unname(k * original[1:17, ]))
+  })
+  it("should keep every edge on the vertices of its box", {
+    edges <- as.matrix(widget$x$config$edges)
+    expect_equal(nrow(edges), nrow(tour@tour_vis_data$edges))
+    expect_true(all(edges > nrow(shown) - 17))
+    expect_axis_parallel_edges(shown, edges)
+  })
+  it("should show faded and hollow points as light, opaque colours", {
+    colours <- widget$x$mapping$colour
+    expect_true(all(grepl("^#[0-9A-F]{6}$", colours)))
+    lightness <- colSums(grDevices::col2rgb(colours))
+    n <- length(colours)
+    # the most faded points are drawn first, the opaque perturbations inside
+    # the anchor just before the boxes
+    expect_gt(mean(lightness[1:10]), mean(lightness[(n - 26):(n - 17)]))
+  })
+})

@@ -19,7 +19,7 @@ animate_anchor(
 )
 
 ## S7 method for class <kultarr::anchor_tour>
-animate_anchor(
+\special{animate_anchor(
   x,
   gif_file,
   tour_path = tourr::grand_tour(),
@@ -30,7 +30,7 @@ animate_anchor(
   rescale = TRUE,
   display = c("xy", "slice"),
   ...
-)
+)}
 }
 \arguments{
 \item{x}{An object of type anchor_tour}

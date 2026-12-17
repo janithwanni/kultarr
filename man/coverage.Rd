@@ -8,7 +8,7 @@
 coverage(x, samples)
 
 ## S7 method for class <kultarr::anchors>
-coverage(x, samples)
+\special{coverage(x, samples)}
 }
 \arguments{
 \item{x}{anchors object}

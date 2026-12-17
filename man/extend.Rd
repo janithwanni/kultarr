@@ -8,7 +8,7 @@
 extend(x, pred)
 
 ## S7 method for class <kultarr::anchors>
-extend(x, pred)
+\special{extend(x, pred)}
 }
 \arguments{
 \item{x}{Object of S7 class \code{anchors}.}

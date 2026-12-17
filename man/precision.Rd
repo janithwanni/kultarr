@@ -8,7 +8,7 @@
 precision(x, model, samples)
 
 ## S7 method for class <kultarr::anchors>
-precision(x, model, samples)
+\special{precision(x, model, samples)}
 }
 \arguments{
 \item{x}{An object.}

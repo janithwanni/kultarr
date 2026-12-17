@@ -8,7 +8,7 @@
 satisfies(x, data)
 
 ## S7 method for class <kultarr::anchors>
-satisfies(x, data)
+\special{satisfies(x, data)}
 }
 \arguments{
 \item{x}{An object.}

@@ -94,6 +94,10 @@ rule_rect_layers <- function(
 #' inside the anchor are drawn in full colour while those outside are faded, so
 #' that the purity of the anchor (its precision) is visible.
 #'
+#' Classes are coloured with [kultarr_palette()], which stays readable with
+#' the common colour vision deficiencies; with more than six classes a viridis
+#' scale is used instead. Add another colour scale to the plot to change it.
+#'
 #' With two features the anchor is drawn as a rectangle in the original
 #' coordinates. With more features the data and the anchor are first scaled so
 #' that the neighbourhood is the unit hypercube, and then projected onto the
@@ -395,7 +399,12 @@ anchor_plot <- function(
       )
   }
 
+  classes <- perturb_view$preds
+  if (!is.null(dataset) && !is.null(class_col)) {
+    classes <- c(as.character(classes), as.character(dataset[[class_col]]))
+  }
   p +
+    class_colour_scale(classes) +
     ggplot2::labs(
       title = paste("Anchor", id),
       subtitle = sprintf("Precision %.2f, coverage %.2f", b$prec, b$cover),

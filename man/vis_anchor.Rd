@@ -58,6 +58,10 @@ inside the anchor are drawn in full colour while those outside are faded, so
 that the purity of the anchor (its precision) is visible.
 }
 \details{
+Classes are coloured with \code{\link[=kultarr_palette]{kultarr_palette()}}, which stays readable with
+the common colour vision deficiencies; with more than six classes a viridis
+scale is used instead. Add another colour scale to the plot to change it.
+
 With two features the anchor is drawn as a rectangle in the original
 coordinates. With more features the data and the anchor are first scaled so
 that the neighbourhood is the unit hypercube, and then projected onto the

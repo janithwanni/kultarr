@@ -16,9 +16,10 @@ Suggests:
     carrier,
     detourr,
     doclisting,
+    ggiraph,
     gifski,
     knitr,
-    kumquat,
+    patchwork,
     randomForest,
     rmarkdown,
     testthat (>= 3.0.0)

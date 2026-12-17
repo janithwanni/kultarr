@@ -189,17 +189,7 @@ box_geometry <- function(lower, upper, instance = NULL, edges = c("all", "corner
 #' anchor_importance(result)
 #' @export
 anchor_importance <- function(result, cols = NULL) {
-  cols <- resolve_cols(result, cols)
-  purrr::map_dfr(resolve_ids(result), function(id) {
-    b <- anchor_bounds(result, id, cols)
-    nb_width <- b$nb_upper - b$nb_lower
-    # Bin edges can lie just outside the neighbourhood, so the anchor is
-    # clipped to it before comparing side lengths
-    anchor_width <- pmin(b$upper, b$nb_upper) - pmax(b$lower, b$nb_lower)
-    importance <- 1 - anchor_width / nb_width
-    importance[nb_width == 0] <- NA_real_
-    tibble::tibble(id = id, feature = cols, importance = unname(importance))
-  })
+  anchor_table(result, cols = cols)[, c("id", "feature", "importance")]
 }
 
 #' Perturbations of an anchor marked by whether they fall inside it

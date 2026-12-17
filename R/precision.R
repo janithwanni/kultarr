@@ -54,6 +54,5 @@ S7::method(precision, anchors) <- function(x, model, samples) {
     dplyr::slice(satisfying_rows)
   preds <- model(samples)
   tab_preds <- table(preds)
-  prop <- as.vector(tab_preds / sum(tab_preds))
-  return(prop = prop)
+  stats::setNames(as.vector(tab_preds / sum(tab_preds)), names(tab_preds))
 }

@@ -54,7 +54,25 @@ make_anchors(
 \item{prune}{Logical. Whether to drop cutpoints that can never give the best box before searching. This never changes the best reward and makes large \code{n_bins} cheaper. Default set to TRUE.}
 }
 \value{
-A list containing the final anchor which is a data.frame of size 2 x (p+1) where p is the number of columns of interest with each row containing a upper. lower bound, the reward history which contains the reward history for each node traversed, the perturbations generated, the bounds of the perturbations and the instances that were explained
+A \code{kultarr_anchors} object: a list with
+\itemize{
+\item \code{final_anchor}: the lower and upper bound of each anchor, one pair of
+rows per instance, with its reward, precision and coverage.
+\item \code{reward_history}: the reward, precision and coverage of every box
+scored. \code{node_tag} gives, for each bound, the index of its cutpoint
+among the kept cutpoints; \code{\link[=anchor_history]{anchor_history()}} decodes it into bounds.
+\item \code{perturbs}: the perturbation grid with the model's predictions.
+\item \code{perturb_bounds}: the extent of the perturbation grid (the
+neighbourhood).
+\item \code{instance}: the instances that were explained.
+\item \code{cutpoints}: every candidate cutpoint and whether pruning kept it; see
+\code{\link[=anchor_cutpoints]{anchor_cutpoints()}}.
+\item \code{target}: the model's prediction at each instance.
+\item \code{settings}: the arguments the anchors were built with.
+}
+
+Print the object for a readable summary of each rule, and see
+\code{\link[=anchor_table]{anchor_table()}}, \code{\link[=as_rule]{as_rule()}} and \code{\link[=evaluate_anchor]{evaluate_anchor()}} to inspect it.
 }
 \description{
 This function is the main entrypoint that generates anchors by running a Breadth First Search algorithm
@@ -92,8 +110,10 @@ result <- make_anchors(
   seed = 145
 )
 
-# The result contains the discovered anchors and supporting
-# information about the search.
-names(result)
+# Printing the result shows each anchor as a rule.
+result
+
+# The bounds and the search are stored as tables.
 result$final_anchor
+anchor_table(result)
 }

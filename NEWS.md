@@ -1,3 +1,32 @@
+# kultarr 2.1.0
+
+## Data
+
+* New simulated data sets `multitwo` (two predictors) and `multitwo4` (the same classes with two added noise predictors), with several decision boundaries of different kinds, for examples and testing.
+* `d_multitwo`, previously taken from kumquat, is now included in kultarr, so kumquat is no longer a suggested dependency.
+
+## Inspecting anchors
+
+* `make_anchors()` now returns a `kultarr_anchors` object. It is still a list, with three new elements: `cutpoints` (every candidate cutpoint and whether pruning kept it), `target` (the model's prediction at each instance) and `settings` (the arguments used).
+* Printing a result shows each anchor as a rule, such as `IF 0.47 < x1 < 0.81 AND 0.34 < x2 < 0.57 THEN predict A`, with its precision, coverage and reward. `summary()` gives the same per anchor as a tibble.
+* New `anchor_table()` gives one row per anchor and feature, with the bounds, the neighbourhood, the instance, the importance and whether the feature is restricted.
+* New `as_rule()` turns an anchor into an `anchors` rule of `predicate` objects, and `evaluate_anchor()` computes its precision and coverage on any data set.
+* New `anchor_cutpoints()` lists the candidate cutpoints of each anchor, and `anchor_history()` decodes the `node_tag` of every box the search scored into its bounds.
+* New `anchor_sweep()` builds anchors over a grid of settings, such as radius and number of bins.
+* `precision()` now names the share of each class.
+
+## Visualizing anchors
+
+* `explore_anchor()` now keeps the distinctions of `animate_anchor()` in the `detourr` widget, which draws every point with the same size and opacity and ignores the alpha channel of colours. Faded and hollow points are shown as lighter tints (new argument `hollow_alpha`), and the boxes and the point of interest are drawn on top. Faded points were previously drawn black.
+* New `vis_history()` plots the precision and coverage of every box the search scored, with lines of equal reward, the chosen anchor and, with `tau`, the box the original anchors objective would choose. For two features it adds a panel with the chosen box, and `interactive = TRUE` links the panels with ggiraph.
+* New `vis_cutpoints()` draws the candidate cutpoints of each bound, which of them pruning dropped and which were chosen, over the share of perturbations agreeing with the prediction in each slab.
+* New `vis_rule_check()` draws an anchor over a data set with its coverage and precision there.
+* New `vis_anchor_pairs()` draws an anchor in a scatterplot matrix of every pair of features. With `highlight = TRUE` it draws the points that satisfy the anchor on all of its features in full colour and fades the rest, so the anchor shows as the same points in every panel.
+* New `vis_importance()` draws anchor-based importances as bars for one anchor or a heatmap for several.
+* New `vis_sweep()` draws the anchors of an `anchor_sweep()` in a grid of panels.
+* `vis_anchor()` now colours classes with `kultarr_palette()`, which stays readable with the common colour vision deficiencies, in place of the default ggplot2 hues. With more than six classes it uses a viridis scale.
+* New layers `geom_anchor()`, `geom_neighbourhood()` and `geom_instance()` add an anchor, its neighbourhood and its instance to any ggplot, and `kultarr_palette()`, `scale_colour_kultarr()` and `scale_fill_kultarr()` give the class colours used by the package.
+
 # kultarr 2.0.0
 
 First CRAN release.

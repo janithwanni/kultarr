@@ -1,5 +1,9 @@
 # kultarr 2.1.0
 
+## Bug fixes
+
+* `make_anchors()` no longer uses the middle quantile as a bound when floating-point error moves it slightly away from the instance. Such a cutpoint gave a box of zero width on one side and an extra candidate for that bound, so the two sides of a predictor could have different numbers of candidates. Cutpoints within a relative tolerance of `sqrt(.Machine$double.eps)` of the instance are now ignored.
+
 ## Data
 
 * New simulated data sets `multitwo` (two predictors) and `multitwo4` (the same classes with two added noise predictors), with several decision boundaries of different kinds, for examples and testing.

@@ -71,7 +71,7 @@ algorithm (`reward_history`) and the resulting anchor (`final_anchor`).
 
 ``` r
 str(final_bounds)
-#> List of 4
+#> List of 8
 #>  $ final_anchor  : tibble [2 × 8] (S3: tbl_df/tbl/data.frame)
 #>   ..$ id    : int [1:2] 1 1
 #>   ..$ x     : num [1:2] 0.4 0.55
@@ -81,12 +81,12 @@ str(final_bounds)
 #>   ..$ reward: num [1:2] 1.48 1.48
 #>   ..$ prec  : num [1:2] 0.901 0.901
 #>   ..$ cover : num [1:2] 0.546 0.546
-#>  $ reward_history:'data.frame':  64 obs. of  5 variables:
-#>   ..$ node_tag: chr [1:64] "1:1:1:1:1:1" "2:1:1:1:1:1" "1:2:1:1:1:1" "1:1:2:1:1:1" ...
-#>   ..$ reward  : num [1:64] 1.21 1.29 1.06 1.29 1.15 ...
-#>   ..$ prec    : num [1:64] 0.852 0.905 0.706 0.905 0.793 ...
-#>   ..$ cover   : num [1:64] 0.0787 0.1224 0.1224 0.1224 0.1224 ...
-#>   ..$ id      : int [1:64] 1 1 1 1 1 1 1 1 1 1 ...
+#>  $ reward_history:'data.frame':  16 obs. of  5 variables:
+#>   ..$ node_tag: chr [1:16] "1:1:1:1:1:1" "1:2:1:1:1:1" "1:1:1:2:1:1" "1:1:1:1:2:1" ...
+#>   ..$ reward  : num [1:16] 1.37 1.29 1.35 1.42 1.42 ...
+#>   ..$ prec    : num [1:16] 0.939 0.861 0.902 0.939 0.939 ...
+#>   ..$ cover   : num [1:16] 0.19 0.259 0.259 0.296 0.296 ...
+#>   ..$ id      : int [1:16] 1 1 1 1 1 1 1 1 1 1 ...
 #>  $ perturbs      : tibble [9,261 × 5] (S3: tbl_df/tbl/data.frame)
 #>   ..$ x    : num [1:9261] 0.4 0.4 0.4 0.4 0.4 0.4 0.4 0.4 0.4 0.4 ...
 #>   ..$ y    : num [1:9261] 0.4 0.4 0.4 0.4 0.4 0.4 0.4 0.4 0.4 0.4 ...
@@ -100,6 +100,32 @@ str(final_bounds)
 #>   ..$ y    : num [1:2] 0.4 0.6
 #>   ..$ z    : num [1:2] 0.4 0.6
 #>   ..$ bound: chr [1:2] "lower" "upper"
+#>  $ instance      : tibble [1 × 4] (S3: tbl_df/tbl/data.frame)
+#>   ..$ id: int 1
+#>   ..$ x : num 0.5
+#>   ..$ y : num 0.5
+#>   ..$ z : num 0.5
+#>  $ cutpoints     : tibble [12 × 7] (S3: tbl_df/tbl/data.frame)
+#>   ..$ id     : int [1:12] 1 1 1 1 1 1 1 1 1 1 ...
+#>   ..$ feature: chr [1:12] "x" "x" "x" "x" ...
+#>   ..$ side   : chr [1:12] "lower" "lower" "upper" "upper" ...
+#>   ..$ rank   : int [1:12] 1 2 1 2 1 2 1 2 1 2 ...
+#>   ..$ value  : num [1:12] 0.45 0.4 0.55 0.6 0.45 0.4 0.55 0.6 0.45 0.4 ...
+#>   ..$ kept   : logi [1:12] FALSE TRUE TRUE TRUE FALSE TRUE ...
+#>   ..$ index  : int [1:12] NA 1 1 2 NA 1 1 2 1 2 ...
+#>  $ target        : tibble [1 × 2] (S3: tbl_df/tbl/data.frame)
+#>   ..$ id    : int 1
+#>   ..$ target: chr "D"
+#>  $ settings      :List of 8
+#>   ..$ cols            : chr [1:3] "x" "y" "z"
+#>   ..$ class_col       : chr "cls"
+#>   ..$ n_bins          : num 4
+#>   ..$ perturb_distance: num 0.1
+#>   ..$ perturb_step    : num 0.01
+#>   ..$ search          : chr "exhaustive"
+#>   ..$ prune           : logi TRUE
+#>   ..$ seed            : num 145
+#>  - attr(*, "class")= chr "kultarr_anchors"
 ```
 
 The resulting anchor will have the reward, the precision and the
@@ -124,8 +150,9 @@ If the anchor has a dimension larger than 3 then it is possible to
 visualize it in high dimensions using tours.
 
 There are several S7 classes built to make the process of visualizing
-the bounding box(es). (The option to visualize multiple boxes is still
-under development)
+the bounding box(es). `make_anchor_tour()` builds the anchor box, its
+neighbourhood and the perturbations from a `make_anchors()` result in
+one step. The steps below show how to put a tour together by hand.
 
 #### 1. Create a bounding_box object by giving the result from the underlying algorithm
 
@@ -160,5 +187,6 @@ animate_anchor(
 )
 ```
 
-<img src="https://raw.githubusercontent.com/janithwanni/kultarr/main/man/figures/tour_animation.gif"
-data-alt-text="Animation of a tour in a high dimensional dataset that shows the anchor as a box" />
+<img
+src="https://raw.githubusercontent.com/janithwanni/kultarr/main/man/figures/tour_animation.gif"
+data-fig-alt="Animation of a tour in a high dimensional dataset that shows the anchor as a box" />

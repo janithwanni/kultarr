@@ -54,6 +54,20 @@ describe("generate_environment", {
     expect_equal(names(Env), c("x_l", "x_u", "y_l", "y_u", "z_l", "z_u"))
   })
   it("contains at least one element", {})
+  it("gives no bound at x0 when the middle quantile misses it by rounding", {
+    # On these grids the middle quantile is 0.01 + 9e-18 (just above x0) and
+    # 0.1 - 2e-17 (just below x0)
+    for (x0 in c(0.01, 0.1)) {
+      grid <- data.frame(x = seq(x0 - 0.5, x0 + 0.5, by = 0.05))
+      e <- define_bin_edges(grid, "x", num_bins = 8)
+      Env <- generate_environment(grid, data.frame(x = x0),
+                                  interest_columns = "x", bin_edges = e)
+      expect_length(Env$x_l, 4)
+      expect_length(Env$x_u, 4)
+      expect_true(all(Env$x_l < x0 - 1e-6))
+      expect_true(all(Env$x_u > x0 + 1e-6))
+    }
+  })
 })
 
 describe("generate_perturbations", {

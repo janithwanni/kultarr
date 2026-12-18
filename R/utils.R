@@ -117,12 +117,18 @@ generate_environment <- function(
   envir <- purrr::map(interest_columns, function(cname) {
     vals <- dataset[[cname]] |> sort()
     cutpoints <- bin_edges[[cname]]
+    x0 <- instance_data[[cname]]
+    # Quantile cutpoints carry floating-point error, so the middle quantile can
+    # differ from x0 in the last digits. Cutpoints within a relative tolerance
+    # of x0 are treated as x0 itself and give no bound: a bound at x0 would
+    # make a box of zero width on that side.
+    tol <- sqrt(.Machine$double.eps) * max(1, abs(x0))
     if (isit("verbose")) {
       logger::log_info("setting lower bounds")
     }
 
     v_l <- sort(
-      cutpoints[cutpoints < instance_data[[cname]]],
+      cutpoints[cutpoints < x0 - tol],
       decreasing = TRUE
     )
     if (isit("verbose")) {
@@ -140,7 +146,7 @@ generate_environment <- function(
     if (isit("verbose")) {
       logger::log_info("setting upper bounds")
     }
-    v_u <- cutpoints[cutpoints > instance_data[[cname]]]
+    v_u <- cutpoints[cutpoints > x0 + tol]
     if (isit("verbose")) {
       logger::log_info(
         "Have {length(v_u)} upper bounds with {paste(head(v_u, collapse=','))}"

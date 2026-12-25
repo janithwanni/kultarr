@@ -31,6 +31,10 @@
 * `vis_anchor()` now colours classes with `kultarr_palette()`, which stays readable with the common colour vision deficiencies, in place of the default ggplot2 hues. With more than six classes it uses a viridis scale.
 * New layers `geom_anchor()`, `geom_neighbourhood()` and `geom_instance()` add an anchor, its neighbourhood and its instance to any ggplot, and `kultarr_palette()`, `scale_colour_kultarr()` and `scale_fill_kultarr()` give the class colours used by the package.
 
+## Documentation
+
+* The Title and Description now follow the accompanying paper.
+
 # kultarr 2.0.0
 
 First CRAN release.

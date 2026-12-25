@@ -1,14 +1,16 @@
 Package: kultarr
-Title: High Dimensional Visualization of Anchors Explanations
+Title: Deterministic Anchors Explanations and Their High-Dimensional Visualization
 Version: 2.1.0
 Authors@R: 
     person("Janith", "Wanniarachchi", email = "janithcwanni@gmail.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0002-7945-1036"))
-Description: Create and visualize 'Anchors' explanations, as described in
-    Ribeiro et al. (2018) <doi:10.1609/aaai.v32i1.11491>, using a simple and
-    intuitive search over boxes in the feature space. In addition, tools are
-    provided to visualize the data and the explanations in high dimensions
-    with tours, as implemented in the 'tourr' package.
+Description: Computes anchors explanations, as described in Ribeiro et al.
+    (2018) <doi:10.1609/aaai.v32i1.11491>, with a deterministic search over
+    boxes on a grid of perturbations around the observation, which needs a
+    single call to the model for each explained observation. Tools are also
+    provided to turn anchors into feature importances and to visualize the
+    data and the explanations in high dimensions with tours, as implemented
+    in the 'tourr' package.
 URL: https://github.com/janithwanni/kultarr
 BugReports: https://github.com/janithwanni/kultarr/issues
 License: MIT + file LICENSE
